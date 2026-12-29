@@ -44,6 +44,22 @@ The keyboard must be PS/2, or your PC must have Legacy USB support turned on.
 
 Install [QEMU](https://www.qemu.org/download/), unzip `bricky-64.zip`, then run `run.bat` on Windows or `sh run.sh` on Linux and macOS. Games go in `disk/GAMES`.
 
+# Account
+
+The first start asks for a name and a password. Later starts ask for the password, then open the home screen with Games, New account and Lock. Type on a keyboard, or use the arrows and the action button on the on-screen keyboard. Names are up to 12 letters or numbers and passwords are 4 to 16. Capitals do not matter.
+
+The account is saved in `account.dat` in the `GAMES` folder, under the same rules as favorites below. If saving does not work, Bricky OS asks you to set up again after every restart, and you can press Esc to skip.
+
+Forgot your password? Delete the text inside `account.dat` but keep the file, or replace it with the one from the download. The account only locks the menu. It does not protect the files on your disk or card.
+
+# Favorites
+
+Press F on a game in the menu to move it to the top with a star. Press F again to remove it.
+
+Favorites are saved in `favorites.txt` in the `GAMES` folder. You can also edit it yourself, one file name per line, such as `1_tetris.brick`.
+
+Saving works on the Pi and on PC disks with an IDE controller, including QEMU. A PC booted from USB sticks reads the file but cannot save to it.
+
 # Controls
 
 | Action | Keyboard | Pi button (GPIO) |
@@ -54,7 +70,11 @@ Install [QEMU](https://www.qemu.org/download/), unzip `bricky-64.zip`, then run 
 | B | X | 21 |
 | Start | Enter | 20 |
 | Back | Esc | 16 |
+| Delete a letter | Backspace or B button | 21 |
 | Pause | P | 12 |
+| Volume down | - | 23 |
+| Volume up | + | 24 |
+| Favorite (in menu) | F | 25 |
 
 Pi buttons connect the GPIO pin to ground.
 
