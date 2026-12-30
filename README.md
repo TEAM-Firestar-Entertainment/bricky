@@ -31,18 +31,22 @@ USB keyboards and controllers do not work on the Pi. For a serial cable, use a *
 
 # Put it on a PC
 
-You need two USB sticks.
+**Installing erases the whole drive you choose, including Windows and every file on it.** Back up anything you want first.
 
 1. Unzip `bricky-64.zip`.
-2. Write `bricky.iso` to the first stick with [Rufus](https://rufus.ie) in **DD Image** mode. This erases the stick.
-3. Format the second stick as FAT32, make a `GAMES` folder on it and copy your `.brick` games there.
-4. Turn off Secure Boot, plug in both sticks and boot from the first one.
+2. Write `bricky.iso` to a USB stick with [Rufus](https://rufus.ie) in **DD Image** mode. This erases the stick.
+3. Turn off Secure Boot, set the disk mode to AHCI in the BIOS, and boot from the stick.
+4. Choose **run without installing** first. Check that your keyboard works.
+5. Restart, choose **Install Bricky OS**, pick the drive, type `ERASE` and press Enter.
+6. Remove the stick and restart.
 
-The keyboard must be PS/2, or your PC must have Legacy USB support turned on.
+Once installed, favorites and your account are saved on the drive. Extra games can go in a `GAMES` folder on a FAT32 USB stick that is plugged in at startup.
+
+The installer works with SATA and NVMe drives that use 512 byte sectors. Intel RST or VMD mode hides NVMe drives, so turn it off. The keyboard must be PS/2, a built-in laptop keyboard that acts as PS/2, or USB with Legacy USB support turned on.
 
 # Try it in QEMU
 
-Install [QEMU](https://www.qemu.org/download/), unzip `bricky-64.zip`, then run `run.bat` on Windows or `sh run.sh` on Linux and macOS. Games go in `disk/GAMES`.
+Install [QEMU](https://www.qemu.org/download/), unzip `bricky-64.zip`, then run `run.bat` on Windows or `sh run.sh` on Linux and macOS. Games go in `disk/GAMES`. Pick **run without installing** in the start menu.
 
 # Account
 
@@ -56,9 +60,9 @@ Forgot your password? Delete the text inside `account.dat` but keep the file, or
 
 Press F on a game in the menu to move it to the top with a star. Press F again to remove it.
 
-Favorites are saved in `favorites.txt` in the `GAMES` folder. You can also edit it yourself, one file name per line, such as `1_tetris.brick`.
+Favorites are saved in `favorites.txt` in the `GAMES` folder. You can also edit it yourself, one file name per line, such as `01_stackyard.brick`.
 
-Saving works on the Pi and on PC disks with an IDE controller, including QEMU. A PC booted from USB sticks reads the file but cannot save to it.
+Saving works on the Pi, on a PC with Bricky OS installed, and in QEMU. A PC running from the USB stick without installing cannot save.
 
 # Controls
 
@@ -198,7 +202,11 @@ Copy `dodge.brick` into the `GAMES` folder and restart.
 
 **Screen:** 320 by 240. The board is 10 wide and 20 tall. `cell` and `shape` use board positions, the other drawing instructions use pixels.
 
-See `carts/1_tetris.basm` for a full game.
+See `carts/01_stackyard.basm` for a full game.
+
+# All 35 games
+
+Download `Bricky-Full.zip` from the releases page, or build from source with `make FULL=1`. Run `make clean` first if you already built without it.
 
 # License
 
