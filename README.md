@@ -82,6 +82,16 @@ Saving works on the Pi, on a PC with Bricky OS installed, and in QEMU. A PC runn
 
 Pi buttons connect the GPIO pin to ground.
 
+# Lots of games
+
+A FAT32 folder can hold only about 65,000 directory entries, and each game file uses two or more. To go past that, put your games into one `.brickpack` file:
+
+```
+./brickc pack all.brickpack folder-with-games
+```
+
+Copy `all.brickpack` into `GAMES`. It can sit next to normal `.brick` files. One pack can be up to 512 MB, and you can use several. Packs also load faster than thousands of separate files. How many games load depends on the machine's memory.
+
 # Make a .brick
 
 ## 1. Write `dodge.basm`
@@ -195,6 +205,8 @@ Copy `dodge.brick` into the `GAMES` folder and restart.
 | `music track` | Play a track, `music -1` stops |
 | `over score` | Game over screen |
 | `halt` | Back to the menu |
+
+`brickc check dodge.basm` looks for mistakes without writing a file. `brickc info` shows what is in a game or pack.
 
 **Keys:** 0 up, 1 down, 2 left, 3 right, 4 action, 5 B.
 
