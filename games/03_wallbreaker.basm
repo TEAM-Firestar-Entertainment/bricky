@@ -1,0 +1,152 @@
+title WALLBREAKER
+reg px bx by vx vy t i cx cy score lives left level idx held
+    mov lives 3
+    mov level 1
+    mov px 130
+build:
+    mov i 0
+    mov left 50
+fill:
+    store i 1
+    add i 1
+    jlt i 50 fill
+serve:
+    mov bx 1600
+    mov by 1600
+    mov vx 14
+    rnd t 2
+    jeq t 0 goright
+    mov vx -14
+goright:
+    mov vy -18
+    mov t level
+    mul t 2
+    sub vy t
+    mov held 1
+loop:
+    key t 2
+    jeq t 0 nl
+    sub px 4
+nl:
+    key t 3
+    jeq t 0 nr
+    add px 4
+nr:
+    jge px 0 c1
+    mov px 0
+c1:
+    jle px 270 c2
+    mov px 270
+c2:
+    jeq held 0 move
+    mov bx px
+    add bx 23
+    mul bx 10
+    mov by 2120
+    press t 4
+    jeq t 0 draw
+    mov held 0
+move:
+    add bx vx
+    add by vy
+    jgt bx 0 w1
+    mov bx 0
+    sub t t
+    sub t vx
+    mov vx t
+    beep 440 15
+w1:
+    jlt bx 3150 w2
+    mov bx 3150
+    mov t 0
+    sub t vx
+    mov vx t
+    beep 440 15
+w2:
+    jgt by 180 w3
+    mov by 180
+    mov t 0
+    sub t vy
+    mov vy t
+w3:
+    mov cx bx
+    div cx 10
+    add cx 2
+    mov cy by
+    div cy 10
+    add cy 2
+    jlt cy 40 paddle
+    jge cy 100 paddle
+    mov idx cy
+    sub idx 40
+    div idx 12
+    mul idx 10
+    mov t cx
+    div t 32
+    add idx t
+    load t idx
+    jeq t 0 paddle
+    store idx 0
+    mov t 0
+    sub t vy
+    mov vy t
+    add score 10
+    sub left 1
+    beep 660 25
+    jgt left 0 paddle
+    add level 1
+    add score 200
+    beep 990 200
+    jmp build
+paddle:
+    jle vy 0 lost
+    jlt cy 214 lost
+    jgt cy 222 lost
+    mov t cx
+    sub t px
+    jlt t -4 lost
+    jgt t 52 lost
+    sub t 25
+    mov vx t
+    mov t 0
+    sub t vy
+    mov vy t
+    beep 330 20
+lost:
+    jlt by 2380 draw
+    sub lives 1
+    beep 150 200
+    jgt lives 0 serve
+    over score
+draw:
+    cls 0
+    mov i 0
+bricks:
+    load t i
+    jeq t 0 skip
+    mov cx i
+    mod cx 10
+    shl cx 5
+    add cx 1
+    mov cy i
+    div cy 10
+    mov t cy
+    add t 3
+    mul cy 12
+    add cy 40
+    rect cx cy 30 10 t
+skip:
+    add i 1
+    jlt i 50 bricks
+    rect px 218 50 6 2
+    mov cx bx
+    div cx 10
+    mov cy by
+    div cy 10
+    rect cx cy 5 5 5
+    text 8 6 "SCORE" 11
+    num 48 6 score 2
+    text 250 6 "BALLS" 11
+    num 290 6 lives 2
+    frame
+    jmp loop

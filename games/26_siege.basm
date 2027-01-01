@@ -1,0 +1,131 @@
+title SIEGE
+reg angle power tx t i a x y vx vy wind shots score px py hills
+new:
+    rnd tx 110
+    add tx 190
+    rnd wind 7
+    sub wind 3
+    add shots 3
+    mov angle 9
+    mov power 60
+aim:
+    press t 0
+    jeq t 0 n1
+    jge angle 16 n1
+    add angle 1
+n1:
+    press t 1
+    jeq t 0 n2
+    jle angle 2 n2
+    sub angle 1
+n2:
+    key t 2
+    jeq t 0 n3
+    jle power 20 n3
+    sub power 1
+n3:
+    key t 3
+    jeq t 0 n4
+    jge power 100 n4
+    add power 1
+n4:
+    call scene
+    frame
+    press t 4
+    jeq t 0 aim
+    sub shots 1
+    mov x 300
+    mov y 2000
+    mov vx 18
+    sub vx angle
+    mul vx power
+    div vx 24
+    mov vy angle
+    mul vy power
+    div vy -18
+    beep 220 120
+fly:
+    add vy 1
+    mov t wind
+    mov a i
+    add i 1
+    mod i 6
+    jne i 0 nowind
+    add vx t
+nowind:
+    mov t vx
+    div t 2
+    add x t
+    mov t vy
+    div t 2
+    add y t
+    call scene
+    mov px x
+    div px 10
+    mov py y
+    div py 10
+    jlt px 0 miss
+    jgt px 318 miss
+    rect px py 4 4 2
+    frame
+    jlt py 196 wall
+    mov t px
+    sub t tx
+    jlt t -4 wall
+    jgt t 20 wall
+    beep 90 300
+    mov t shots
+    mul t 20
+    add t 100
+    add score t
+    jmp new
+wall:
+    jlt py 150 ground
+    jlt px 156 ground
+    jgt px 166 ground
+    jmp miss
+ground:
+    jlt py 212 fly
+miss:
+    beep 130 100
+    jgt shots 0 aim
+    over score
+scene:
+    cls 0
+    rect 0 212 320 28 6
+    rect 156 150 10 62 10
+    rect 20 200 20 12 8
+    mov a angle
+    mul a -1
+    add a 18
+    mov px 30
+    mov py 198
+    mov t 0
+barrel:
+    add px a
+    div a 1
+    mov vx a
+    div vx 4
+    sub px a
+    add px vx
+    mov vx angle
+    div vx 4
+    sub py vx
+    rect px py 4 4 2
+    add t 1
+    jlt t 5 barrel
+    rect tx 198 16 14 3
+    text 8 8 "SIEGE" 4
+    text 8 22 "ANGLE" 11
+    mov t angle
+    mul t 5
+    num 50 22 t 2
+    text 8 34 "POWER" 11
+    num 50 34 power 2
+    text 130 8 "WIND" 11
+    num 164 8 wind 7
+    text 236 8 "SCORE" 11
+    num 276 8 score 2
+    text 236 22 "SHOTS" 11
+    num 276 22 shots 2
+    ret

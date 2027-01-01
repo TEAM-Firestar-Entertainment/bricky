@@ -1,0 +1,113 @@
+title SERPENT
+reg x y dx dy len head t i fx fy timer delay score cell px py
+    mov x 20
+    mov y 14
+    mov dx 1
+    mov len 4
+    mov delay 9
+    call food
+loop:
+    press t 0
+    jeq t 0 n1
+    jne dy 0 n1
+    mov dx 0
+    mov dy -1
+n1:
+    press t 1
+    jeq t 0 n2
+    jne dy 0 n2
+    mov dx 0
+    mov dy 1
+n2:
+    press t 2
+    jeq t 0 n3
+    jne dx 0 n3
+    mov dx -1
+    mov dy 0
+n3:
+    press t 3
+    jeq t 0 n4
+    jne dx 0 n4
+    mov dx 1
+    mov dy 0
+n4:
+    add timer 1
+    jlt timer delay draw
+    mov timer 0
+    add x dx
+    add y dy
+    jlt x 0 dead
+    jge x 40 dead
+    jlt y 0 dead
+    jge y 25 dead
+    mov cell y
+    mul cell 40
+    add cell x
+    load t cell
+    jne t 0 dead
+    store cell len
+    jne x fx age
+    jne y fy age
+    add len 1
+    add score 10
+    beep 880 40
+    jle delay 3 more
+    mov t len
+    mod t 4
+    jne t 0 more
+    sub delay 1
+more:
+    call food
+    jmp draw
+age:
+    mov i 0
+ageloop:
+    load t i
+    jle t 0 agenext
+    sub t 1
+    store i t
+agenext:
+    add i 1
+    jlt i 1000 ageloop
+    store cell len
+    jmp draw
+food:
+    rnd fx 40
+    rnd fy 25
+    mov t fy
+    mul t 40
+    add t fx
+    load t t
+    jne t 0 food
+    ret
+draw:
+    cls 0
+    rect 0 18 320 1 10
+    mov i 0
+dloop:
+    load t i
+    jle t 0 dnext
+    mov px i
+    mod px 40
+    shl px 3
+    mov py i
+    div py 40
+    shl py 3
+    add py 20
+    rect px py 7 7 6
+dnext:
+    add i 1
+    jlt i 1000 dloop
+    mov px fx
+    shl px 3
+    mov py fy
+    shl py 3
+    add py 20
+    rect px py 7 7 3
+    text 8 6 "SERPENT" 6
+    text 220 6 "SCORE" 11
+    num 260 6 score 2
+    frame
+    jmp loop
+dead:
+    over score

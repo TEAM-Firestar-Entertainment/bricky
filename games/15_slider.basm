@@ -1,0 +1,155 @@
+title SLIDER
+reg gap t i a b d moves wrong px py v level score shuffles last
+new:
+    mov i 0
+fill:
+    mov t i
+    add t 1
+    store i t
+    add i 1
+    jlt i 15 fill
+    store 15 0
+    mov gap 15
+    mov shuffles level
+    mul shuffles 20
+    add shuffles 20
+    mov last 0
+mix:
+    rnd t 4
+    call pick
+    jeq d 0 mix
+    mov a 0
+    sub a last
+    jeq d a mix
+    mov last d
+    call slide
+    sub shuffles 1
+    jgt shuffles 0 mix
+    mov moves 0
+    call check
+    jeq wrong 0 new
+loop:
+    mov t -1
+    press a 0
+    jeq a 0 n1
+    mov t 1
+n1:
+    press a 1
+    jeq a 0 n2
+    mov t 0
+n2:
+    press a 2
+    jeq a 0 n3
+    mov t 3
+n3:
+    press a 3
+    jeq a 0 n4
+    mov t 2
+n4:
+    press a 5
+    jeq a 0 n5
+    over score
+n5:
+    jlt t 0 draw
+    call pick
+    jeq d 0 draw
+    call slide
+    add moves 1
+    beep 520 15
+    call check
+    jne wrong 0 draw
+    mov t 400
+    sub t moves
+    jge t 50 award
+    mov t 50
+award:
+    add score t
+    add level 1
+    beep 990 300
+    jge level 5 won
+    frame
+    jmp new
+won:
+    over score
+pick:
+    mov d 0
+    jne t 0 p1
+    jlt gap 4 p4
+    mov d -4
+p1:
+    jne t 1 p2
+    jge gap 12 p4
+    mov d 4
+p2:
+    jne t 2 p3
+    mov a gap
+    mod a 4
+    jeq a 0 p4
+    mov d -1
+p3:
+    jne t 3 p4
+    mov a gap
+    mod a 4
+    jeq a 3 p4
+    mov d 1
+p4:
+    ret
+slide:
+    mov a gap
+    add a d
+    load b a
+    store gap b
+    store a 0
+    mov gap a
+    ret
+check:
+    mov wrong 0
+    mov i 0
+cl:
+    load a i
+    mov b i
+    add b 1
+    jeq a b cn
+    add wrong 1
+cn:
+    add i 1
+    jlt i 15 cl
+    ret
+draw:
+    cls 0
+    rect 66 34 188 188 1
+    mov i 0
+tile:
+    load v i
+    jeq v 0 tn
+    mov px i
+    mod px 4
+    mul px 46
+    add px 70
+    mov py i
+    div py 4
+    mul py 46
+    add py 38
+    mov t 8
+    mov a i
+    add a 1
+    jne a v color
+    mov t 6
+color:
+    rect px py 42 42 t
+    mov a px
+    add a 16
+    mov b py
+    add b 17
+    num a b v 2
+tn:
+    add i 1
+    jlt i 16 tile
+    text 8 8 "SLIDER" 8
+    text 262 40 "MOVES" 11
+    num 262 52 moves 2
+    text 262 76 "SCORE" 11
+    num 262 88 score 2
+    text 70 228 "ARROWS SLIDE   X: GIVE UP" 10
+    frame
+    jmp loop

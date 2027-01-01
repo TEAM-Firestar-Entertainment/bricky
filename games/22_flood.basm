@@ -1,0 +1,135 @@
+title FLOOD FILL
+const W 14
+reg pick t i a c old moves limit n x y sp score level px py b
+new:
+    mov i 0
+fill:
+    rnd t 6
+    store i t
+    add i 1
+    jlt i 196 fill
+    mov moves 0
+    mov limit 27
+    sub limit level
+loop:
+    press t 2
+    jeq t 0 n1
+    add pick 5
+    mod pick 6
+n1:
+    press t 3
+    jeq t 0 n2
+    add pick 1
+    mod pick 6
+n2:
+    press t 4
+    jeq t 0 draw
+    load old 0
+    jeq old pick draw
+    add moves 1
+    beep 520 20
+    store 0 pick
+    mov sp 0
+    store 300 0
+    mov sp 1
+go:
+    jle sp 0 check
+    sub sp 1
+    mov a sp
+    add a 300
+    load c a
+    mov x c
+    mod x W
+    jeq x 0 r
+    mov n c
+    sub n 1
+    call visit
+r:
+    jge x 13 u
+    mov n c
+    add n 1
+    call visit
+u:
+    jlt c W d
+    mov n c
+    sub n W
+    call visit
+d:
+    jge c 182 go
+    mov n c
+    add n W
+    call visit
+    jmp go
+visit:
+    load t n
+    jne t old vd
+    store n pick
+    mov a sp
+    add a 300
+    store a n
+    add sp 1
+vd:
+    ret
+check:
+    mov i 0
+ck:
+    load t i
+    jne t pick open
+    add i 1
+    jlt i 196 ck
+    mov t limit
+    sub t moves
+    mul t 20
+    add t 100
+    add score t
+    beep 990 300
+    jge level 8 again
+    add level 1
+again:
+    frame
+    jmp new
+open:
+    jlt moves limit draw
+    beep 130 400
+    over score
+draw:
+    cls 0
+    mov i 0
+tile:
+    mov px i
+    mod px W
+    mul px 14
+    add px 62
+    mov py i
+    div py W
+    mul py 14
+    add py 22
+    load t i
+    add t 3
+    rect px py 14 14 t
+    add i 1
+    jlt i 196 tile
+    mov i 0
+btn:
+    mov px i
+    mul px 30
+    add px 70
+    jne i pick nb
+    mov a px
+    sub a 3
+    rect a 221 24 18 2
+nb:
+    mov t i
+    add t 3
+    rect px 224 18 12 t
+    add i 1
+    jlt i 6 btn
+    text 8 8 "FLOOD" 7
+    text 266 40 "MOVES" 11
+    num 266 52 moves 2
+    text 266 64 "OF" 11
+    num 284 64 limit 2
+    text 266 90 "SCORE" 11
+    num 266 102 score 2
+    frame
+    jmp loop

@@ -1,0 +1,161 @@
+title STAR GUARD
+reg x t i a b ex ey bx by score lives timer rate sp
+sprite ship
+...77...
+...77...
+..7227..
+..7777..
+.777777.
+77377377
+7..77..7
+...44...
+sprite foe
+..9999..
+.999999.
+99299299
+99999999
+.999999.
+..9..9..
+.9....9.
+9......9
+    mov x 156
+    mov lives 3
+    mov rate 45
+    mov i 0
+init:
+    store i -20
+    add i 2
+    jlt i 24 init
+    mov i 100
+init2:
+    store i -20
+    add i 2
+    jlt i 110 init2
+loop:
+    key t 2
+    jeq t 0 nl
+    sub x 4
+nl:
+    key t 3
+    jeq t 0 nr
+    add x 4
+nr:
+    jge x 4 c1
+    mov x 4
+c1:
+    jle x 308 c2
+    mov x 308
+c2:
+    press t 4
+    jeq t 0 spawn
+    mov i 100
+shot:
+    load t i
+    jgt t -20 shotnext
+    mov by 212
+    store i by
+    mov a i
+    add a 1
+    store a x
+    beep 1200 15
+    jmp spawn
+shotnext:
+    add i 2
+    jlt i 110 shot
+spawn:
+    add timer 1
+    jlt timer rate draw
+    mov timer 0
+    mov i 0
+find:
+    load t i
+    jle t -20 make
+    add i 2
+    jlt i 24 find
+    jmp draw
+make:
+    store i 16
+    mov a i
+    add a 1
+    rnd t 300
+    add t 6
+    store a t
+draw:
+    cls 0
+    mov i 100
+shots:
+    load by i
+    jle by -20 sn
+    sub by 6
+    jgt by 14 live
+    mov by -20
+live:
+    store i by
+    jle by -20 sn
+    mov a i
+    add a 1
+    load bx a
+    add bx 3
+    rect bx by 2 7 5
+sn:
+    add i 2
+    jlt i 110 shots
+    mov i 0
+foes:
+    load ey i
+    jle ey -20 fn
+    add ey 1
+    mov t score
+    div t 200
+    add ey t
+    mov a i
+    add a 1
+    load ex a
+    mov b 100
+hit:
+    load by b
+    jle by -20 hn
+    mov t b
+    add t 1
+    load bx t
+    sub bx ex
+    jlt bx -8 hn
+    jgt bx 8 hn
+    mov t by
+    sub t ey
+    jlt t -4 hn
+    jgt t 9 hn
+    store b -20
+    store i -20
+    add score 10
+    beep 300 40
+    mov t score
+    mod t 50
+    jne t 0 fn
+    jle rate 14 fn
+    sub rate 3
+    jmp fn
+hn:
+    add b 2
+    jlt b 110 hit
+    jlt ey 220 stay
+    store i -20
+    sub lives 1
+    beep 120 200
+    jgt lives 0 fn
+    over score
+stay:
+    store i ey
+    spr ex ey foe
+fn:
+    add i 2
+    jlt i 24 foes
+    spr x 216 ship
+    rect 0 228 320 1 8
+    text 8 6 "SCORE" 11
+    num 48 6 score 2
+    text 122 6 "STAR GUARD" 7
+    text 262 6 "BASE" 11
+    num 296 6 lives 2
+    frame
+    jmp loop

@@ -1,0 +1,110 @@
+title REFLEX
+reg t timer round want got score ms
+next:
+    add round 1
+    jgt round 10 done
+    rnd timer 90
+    add timer 40
+wait:
+    cls 0
+    call hud
+    text 130 115 "WAIT..." 10
+    frame
+    call read
+    jge got 0 early
+    sub timer 1
+    jgt timer 0 wait
+    rnd want 5
+    mov timer 0
+    beep 880 40
+go:
+    cls 0
+    call hud
+    rect 110 70 100 100 6
+    jne want 0 g1
+    text 154 117 "UP" 0
+g1:
+    jne want 1 g2
+    text 148 117 "DOWN" 0
+g2:
+    jne want 2 g3
+    text 148 117 "LEFT" 0
+g3:
+    jne want 3 g4
+    text 145 117 "RIGHT" 0
+g4:
+    jne want 4 g5
+    text 142 117 "ACTION" 0
+g5:
+    frame
+    add timer 1
+    call read
+    jeq got want hit
+    jge got 0 wrong
+    jlt timer 90 go
+wrong:
+    beep 150 300
+    jmp show
+early:
+    beep 150 300
+    cls 0
+    call hud
+    text 124 115 "TOO SOON" 3
+    jmp hold
+hit:
+    mov t 90
+    sub t timer
+    mul t 2
+    add score t
+    mov ms timer
+    mul ms 1000
+    div ms 60
+    beep 990 60
+    cls 0
+    call hud
+    num 140 115 ms 5
+    text 172 115 "MS" 5
+    jmp hold
+show:
+    cls 0
+    call hud
+    text 142 115 "MISS" 3
+hold:
+    mov timer 45
+h1:
+    frame
+    sub timer 1
+    jgt timer 0 h1
+    jmp next
+done:
+    over score
+read:
+    mov got -1
+    press t 0
+    jeq t 0 r1
+    mov got 0
+r1:
+    press t 1
+    jeq t 0 r2
+    mov got 1
+r2:
+    press t 2
+    jeq t 0 r3
+    mov got 2
+r3:
+    press t 3
+    jeq t 0 r4
+    mov got 3
+r4:
+    press t 4
+    jeq t 0 r5
+    mov got 4
+r5:
+    ret
+hud:
+    text 8 8 "REFLEX" 5
+    text 236 8 "SCORE" 11
+    num 276 8 score 2
+    text 126 8 "ROUND" 11
+    num 166 8 round 2
+    ret

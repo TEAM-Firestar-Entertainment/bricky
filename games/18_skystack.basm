@@ -1,0 +1,99 @@
+title SKY STACK
+reg x w dir speed base bw level t i a b y score color
+    mov base 100
+    mov bw 120
+    mov speed 2
+    mov w 120
+    mov dir 1
+loop:
+    mov t speed
+    mul t dir
+    add x t
+    mov t x
+    add t w
+    jlt t 320 c1
+    mov dir -1
+c1:
+    jgt x 0 c2
+    mov dir 1
+c2:
+    press t 4
+    jeq t 0 draw
+    mov a x
+    jge a base l1
+    mov a base
+l1:
+    mov b x
+    add b w
+    mov t base
+    add t bw
+    jle b t l2
+    mov b t
+l2:
+    sub b a
+    jle b 0 fail
+    mov t a
+    sub t x
+    jne t 0 cut
+    jne b w cut
+    add score 25
+    beep 1200 60
+    jmp keep
+cut:
+    beep 440 30
+keep:
+    mov base a
+    mov bw b
+    mov w b
+    mov t level
+    mod t 64
+    mov i t
+    add i 100
+    store i a
+    mov i t
+    add i 200
+    store i b
+    add level 1
+    add score 10
+    mov x 0
+    mov dir 1
+    mov t level
+    mod t 5
+    jne t 0 draw
+    jge speed 7 draw
+    add speed 1
+draw:
+    cls 0
+    mov i 0
+tower:
+    mov t level
+    sub t i
+    sub t 1
+    jlt t 0 live
+    mov color t
+    mod color 7
+    add color 3
+    mod t 64
+    mov a t
+    add a 100
+    load a a
+    add t 200
+    load b t
+    mov y i
+    mul y 12
+    add y 88
+    rect a y b 11 color
+    add i 1
+    jlt i 12 tower
+live:
+    rect x 70 w 11 2
+    text 8 8 "SKY STACK" 7
+    text 236 8 "SCORE" 11
+    num 276 8 score 2
+    text 8 22 "FLOOR" 11
+    num 48 22 level 2
+    frame
+    jmp loop
+fail:
+    beep 120 400
+    over score

@@ -1,0 +1,182 @@
+title DOUBLER
+reg d t i j a b c v w out moved score px py free line start step pos last
+    call spawn
+    call spawn
+loop:
+    mov d -1
+    press t 0
+    jeq t 0 n1
+    mov d 0
+n1:
+    press t 1
+    jeq t 0 n2
+    mov d 1
+n2:
+    press t 2
+    jeq t 0 n3
+    mov d 2
+n3:
+    press t 3
+    jeq t 0 n4
+    mov d 3
+n4:
+    jlt d 0 draw
+    mov moved 0
+    mov line 0
+lines:
+    jne d 0 s1
+    mov start line
+    mov step 4
+s1:
+    jne d 1 s2
+    mov start line
+    add start 12
+    mov step -4
+s2:
+    jne d 2 s3
+    mov start line
+    mul start 4
+    mov step 1
+s3:
+    jne d 3 s4
+    mov start line
+    mul start 4
+    add start 3
+    mov step -1
+s4:
+    mov out 0
+    mov last 0
+    mov i 0
+read:
+    mov pos step
+    mul pos i
+    add pos start
+    load v pos
+    mov a i
+    add a 20
+    store a 0
+    jeq v 0 rn
+    jne v last keep
+    mov a out
+    add a 19
+    mov w v
+    add w 1
+    store a w
+    mov t 1
+    shl t w
+    add score t
+    mov last 0
+    beep 700 20
+    jmp rn
+keep:
+    mov a out
+    add a 20
+    mov b out
+    add b 40
+    store b v
+    add out 1
+    mov last v
+    mov a out
+    add a 19
+    store a v
+rn:
+    add i 1
+    jlt i 4 read
+    mov i 0
+write:
+    mov a i
+    add a 20
+    load w a
+    mov pos step
+    mul pos i
+    add pos start
+    load v pos
+    jeq v w same
+    mov moved 1
+    store pos w
+same:
+    add i 1
+    jlt i 4 write
+    add line 1
+    jlt line 4 lines
+    jeq moved 0 draw
+    call spawn
+    call stuck
+    jeq free 1 draw
+    beep 110 400
+    over score
+spawn:
+    rnd a 16
+    load t a
+    jne t 0 spawn
+    mov v 1
+    rnd t 10
+    jne t 0 sp
+    mov v 2
+sp:
+    store a v
+    ret
+stuck:
+    mov free 0
+    mov i 0
+sl:
+    load a i
+    jeq a 0 yes
+    mov t i
+    mod t 4
+    jeq t 3 nd
+    mov j i
+    add j 1
+    load b j
+    jeq a b yes
+nd:
+    jge i 12 sn
+    mov j i
+    add j 4
+    load b j
+    jeq a b yes
+sn:
+    add i 1
+    jlt i 16 sl
+    ret
+yes:
+    mov free 1
+    ret
+draw:
+    cls 0
+    rect 66 34 188 188 11
+    mov i 0
+tile:
+    mov px i
+    mod px 4
+    mul px 46
+    add px 70
+    mov py i
+    div py 4
+    mul py 46
+    add py 38
+    load v i
+    mov t 1
+    jeq v 0 box
+    mov t v
+    mod t 8
+    add t 2
+box:
+    rect px py 42 42 t
+    jeq v 0 tn
+    mov w 1
+    shl w v
+    mov a px
+    add a 12
+    mov b py
+    add b 17
+    num a b w 0
+tn:
+    add i 1
+    jlt i 16 tile
+    text 8 8 "DOUBLER" 4
+    text 262 40 "SCORE" 11
+    num 262 52 score 2
+    text 60 228 "JOIN EQUAL NUMBERS" 10
+    frame
+    jmp loop

@@ -1,0 +1,92 @@
+title CAVE HOP
+reg y vy t i a x gap score off px py h start
+    mov y 1100
+    mov i 0
+init:
+    mov x i
+    mul x 110
+    add x 330
+    store i x
+    mov a i
+    add a 10
+    rnd t 100
+    add t 30
+    store a t
+    add i 1
+    jlt i 3 init
+wait:
+    call draw
+    text 108 150 "PRESS ACTION" 2
+    frame
+    press t 4
+    jeq t 0 wait
+loop:
+    press t 4
+    jeq t 0 fall
+    mov vy -38
+    beep 520 20
+fall:
+    add vy 2
+    add y vy
+    jlt y 100 die
+    jgt y 2280 die
+    mov py y
+    div py 10
+    mov i 0
+move:
+    load x i
+    sub x 2
+    jne x 58 keep
+    add score 1
+    beep 880 30
+keep:
+    jgt x -30 check
+    add x 330
+    mov a i
+    add a 10
+    rnd t 100
+    add t 30
+    store a t
+check:
+    store i x
+    jge x 70 nxt
+    jle x 34 nxt
+    mov a i
+    add a 10
+    load gap a
+    jlt py gap die
+    add gap 74
+    mov t py
+    add t 10
+    jgt t gap die
+nxt:
+    add i 1
+    jlt i 3 move
+    call draw
+    frame
+    jmp loop
+die:
+    over score
+draw:
+    cls 0
+    mov i 0
+pillar:
+    load x i
+    mov a i
+    add a 10
+    load gap a
+    rect x 0 28 gap 6
+    mov t gap
+    add t 74
+    mov h 240
+    sub h t
+    rect x t 28 h 6
+    add i 1
+    jlt i 3 pillar
+    mov py y
+    div py 10
+    rect 60 py 10 10 5
+    rect 66 py 3 3 0
+    text 8 6 "CAVE HOP" 7
+    num 156 20 score 2
+    ret

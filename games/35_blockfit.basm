@@ -1,0 +1,368 @@
+title BLOCK FIT
+const W 9
+reg cx cy t i a b m w h color score fits px py x y n full lines pick slot kind fit
+
+data 400 1 1 1
+data 403 7 3 1
+data 406 7 1 3
+data 409 15 2 2
+data 412 63 3 2
+data 415 63 2 3
+data 418 511 3 3
+data 421 31 5 1
+data 424 31 1 5
+data 427 13 2 2
+data 430 457 3 3
+data 433 186 3 3
+
+    call deal
+loop:
+    press t 0
+    jeq t 0 n1
+    jle cy 0 n1
+    sub cy 1
+n1:
+    press t 1
+    jeq t 0 n2
+    add cy 1
+n2:
+    press t 2
+    jeq t 0 n3
+    jle cx 0 n3
+    sub cx 1
+n3:
+    press t 3
+    jeq t 0 n4
+    add cx 1
+n4:
+    mov t W
+    sub t w
+    jle cx t c1
+    mov cx t
+c1:
+    mov t W
+    sub t h
+    jle cy t c2
+    mov cy t
+c2:
+    press t 5
+    jeq t 0 n5
+swap:
+    add pick 1
+    mod pick 3
+    mov a pick
+    add a 100
+    load t a
+    jlt t 0 swap
+    call use
+n5:
+    press t 4
+    jeq t 0 draw
+    mov x cx
+    mov y cy
+    call test
+    jeq fit 0 nofit
+    call stamp
+    mov a pick
+    add a 100
+    store a -1
+    add score 10
+    beep 520 30
+    call clear
+    mov i 0
+    mov n 0
+left:
+    mov a i
+    add a 100
+    load t a
+    jlt t 0 ln
+    add n 1
+    mov pick i
+ln:
+    add i 1
+    jlt i 3 left
+    jne n 0 more
+    call deal
+    jmp verify
+more:
+    call use
+verify:
+    call anyfit
+    jne fit 0 draw
+    beep 130 400
+    over score
+nofit:
+    beep 160 60
+    jmp draw
+deal:
+    mov i 0
+d1:
+    mov a i
+    add a 100
+    rnd t 12
+    store a t
+    add i 1
+    jlt i 3 d1
+    mov pick 0
+use:
+    mov a pick
+    add a 100
+    load kind a
+    mov a kind
+    mul a 3
+    add a 400
+    load m a
+    add a 1
+    load w a
+    add a 1
+    load h a
+    mov color kind
+    mod color 7
+    add color 3
+    ret
+test:
+    mov fit 1
+    mov i 0
+    mov n w
+    mul n h
+t1:
+    mov t m
+    shr t i
+    and t 1
+    jeq t 0 t2
+    mov a i
+    div a w
+    add a y
+    jge a W nofitr
+    mul a W
+    mov b i
+    mod b w
+    add b x
+    jge b W nofitr
+    add a b
+    load t a
+    jne t 0 nofitr
+t2:
+    add i 1
+    jlt i n t1
+    ret
+nofitr:
+    mov fit 0
+    ret
+stamp:
+    mov i 0
+    mov n w
+    mul n h
+s1:
+    mov t m
+    shr t i
+    and t 1
+    jeq t 0 s2
+    mov a i
+    div a w
+    add a cy
+    mul a W
+    mov b i
+    mod b w
+    add b cx
+    add a b
+    store a color
+s2:
+    add i 1
+    jlt i n s1
+    ret
+anyfit:
+    mov slot 0
+a0:
+    mov a slot
+    add a 100
+    load t a
+    jlt t 0 a3
+    mov lines pick
+    mov pick slot
+    call use
+    mov pick lines
+    mov y 0
+a1:
+    mov x 0
+a2:
+    call test
+    jne fit 0 ay
+    add x 1
+    jlt x W a2
+    add y 1
+    jlt y W a1
+a3:
+    add slot 1
+    jlt slot 3 a0
+    call use
+    mov fit 0
+    ret
+ay:
+    call use
+    mov fit 1
+    ret
+clear:
+    mov i 0
+cz:
+    mov a i
+    add a 200
+    store a 0
+    add i 1
+    jlt i 18 cz
+    mov y 0
+r1:
+    mov full 1
+    mov lines 1
+    mov x 0
+r2:
+    mov a y
+    mul a W
+    add a x
+    load t a
+    jne t 0 r3
+    mov full 0
+r3:
+    mov a x
+    mul a W
+    add a y
+    load t a
+    jne t 0 r4
+    mov lines 0
+r4:
+    add x 1
+    jlt x W r2
+    mov a y
+    add a 200
+    store a full
+    mov a y
+    add a 209
+    store a lines
+    add y 1
+    jlt y W r1
+    mov i 0
+w1:
+    mov a i
+    div a W
+    add a 200
+    load t a
+    jne t 0 wipe
+    mov a i
+    mod a W
+    add a 209
+    load t a
+    jeq t 0 w2
+wipe:
+    store i 0
+w2:
+    add i 1
+    jlt i 81 w1
+    mov i 200
+sc:
+    load t i
+    jeq t 0 sn
+    add score 90
+    beep 990 120
+sn:
+    add i 1
+    jlt i 218 sc
+    ret
+draw:
+    cls 0
+    rect 38 26 200 200 11
+    mov i 0
+cell:
+    mov px i
+    mod px W
+    mul px 22
+    add px 40
+    mov py i
+    div py W
+    mul py 22
+    add py 28
+    load t i
+    jne t 0 full1
+    mov t 1
+full1:
+    rect px py 20 20 t
+    add i 1
+    jlt i 81 cell
+    mov x cx
+    mov y cy
+    call test
+    mov i 0
+    mov n w
+    mul n h
+g1:
+    mov t m
+    shr t i
+    and t 1
+    jeq t 0 g2
+    mov px i
+    mod px w
+    add px cx
+    mul px 22
+    add px 46
+    mov py i
+    div py w
+    add py cy
+    mul py 22
+    add py 34
+    mov t 2
+    jne fit 0 g3
+    mov t 3
+g3:
+    rect px py 8 8 t
+g2:
+    add i 1
+    jlt i n g1
+    mov slot 0
+h1:
+    mov a slot
+    add a 100
+    load kind a
+    jlt kind 0 h4
+    mov a kind
+    mul a 3
+    add a 400
+    load b a
+    add a 1
+    load x a
+    add a 1
+    load y a
+    mov i 0
+    mov n x
+    mul n y
+h2:
+    mov t b
+    shr t i
+    and t 1
+    jeq t 0 h3
+    mov px i
+    mod px x
+    mul px 9
+    add px 254
+    mov py i
+    div py x
+    mul py 9
+    mov t slot
+    mul t 54
+    add py t
+    add py 70
+    mov t 10
+    jne slot pick paint
+    mov t color
+paint:
+    rect px py 8 8 t
+h3:
+    add i 1
+    jlt i n h2
+h4:
+    add slot 1
+    jlt slot 3 h1
+    text 8 8 "BLOCK FIT" 5
+    text 250 8 "SCORE" 11
+    num 250 20 score 2
+    text 250 44 "X: NEXT" 10
+    frame
+    jmp loop

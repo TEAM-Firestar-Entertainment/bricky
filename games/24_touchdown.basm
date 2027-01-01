@@ -1,0 +1,118 @@
+title TOUCHDOWN
+reg x y vx vy fuel t i a pad score level flame px py gy
+new:
+    mov x 400
+    mov y 300
+    rnd vx 9
+    sub vx 4
+    mov vy 0
+    mov fuel 500
+    rnd pad 240
+    add pad 20
+loop:
+    mov flame 0
+    add vy 1
+    jle fuel 0 move
+    key t 4
+    jne t 0 lift
+    key t 0
+    jeq t 0 side
+lift:
+    sub vy 3
+    sub fuel 2
+    mov flame 1
+side:
+    key t 2
+    jeq t 0 s1
+    sub vx 1
+    sub fuel 1
+s1:
+    key t 3
+    jeq t 0 move
+    add vx 1
+    sub fuel 1
+move:
+    add t 0
+    mov t vx
+    div t 3
+    add x t
+    mov t vy
+    div t 3
+    add y t
+    jge x 0 c1
+    mov x 0
+    mov vx 0
+c1:
+    jle x 3040 c2
+    mov x 3040
+    mov vx 0
+c2:
+    jge y 200 c3
+    mov y 200
+    mov vy 0
+c3:
+    mov px x
+    div px 10
+    mov py y
+    div py 10
+    jlt py 208 draw
+    mov t px
+    sub t pad
+    jlt t 0 crash
+    jgt t 34 crash
+    jgt vy 16 crash
+    jgt vx 10 crash
+    jlt vx -10 crash
+    add level 1
+    add score 100
+    add score fuel
+    beep 990 300
+    mov i 90
+win:
+    call paint
+    text 130 90 "LANDED" 6
+    frame
+    sub i 1
+    jgt i 0 win
+    jmp new
+crash:
+    beep 90 500
+    over score
+draw:
+    call paint
+    frame
+    jmp loop
+paint:
+    cls 0
+    rect 0 224 320 16 10
+    rect pad 222 50 4 6
+    rect px py 16 12 2
+    mov a px
+    add a 5
+    mov t py
+    add t 3
+    rect a t 6 5 7
+    mov t py
+    add t 12
+    rect px t 3 4 10
+    mov a px
+    add a 13
+    rect a t 3 4 10
+    jeq flame 0 hud
+    mov a px
+    add a 5
+    rect a t 6 8 4
+hud:
+    text 8 8 "TOUCHDOWN" 5
+    text 8 22 "FUEL" 11
+    num 44 22 fuel 2
+    text 8 34 "FALL" 11
+    mov t vy
+    mov a 6
+    jle t 16 fine
+    mov a 3
+fine:
+    num 44 34 t a
+    text 240 8 "SCORE" 11
+    num 280 8 score 2
+    ret

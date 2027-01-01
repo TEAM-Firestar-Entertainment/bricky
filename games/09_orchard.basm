@@ -1,0 +1,121 @@
+title ORCHARD
+reg x t i a fx fy kind score lives timer rate fall
+    mov x 140
+    mov lives 3
+    mov rate 50
+    mov fall 2
+    mov i 0
+init:
+    store i -1
+    add i 3
+    jlt i 30 init
+loop:
+    key t 2
+    jeq t 0 nl
+    sub x 5
+nl:
+    key t 3
+    jeq t 0 nr
+    add x 5
+nr:
+    jge x 0 c1
+    mov x 0
+c1:
+    jle x 280 c2
+    mov x 280
+c2:
+    add timer 1
+    jlt timer rate draw
+    mov timer 0
+    mov i 0
+find:
+    load t i
+    jlt t 0 make
+    add i 3
+    jlt i 30 find
+    jmp draw
+make:
+    store i 16
+    mov a i
+    add a 1
+    rnd t 300
+    add t 6
+    store a t
+    add a 1
+    rnd t 5
+    store a t
+draw:
+    cls 0
+    rect 0 16 320 6 6
+    mov i 0
+fruit:
+    load fy i
+    jlt fy 0 next
+    add fy fall
+    store i fy
+    mov a i
+    add a 1
+    load fx a
+    add a 1
+    load kind a
+    jlt fy 208 show
+    mov t fx
+    sub t x
+    jlt t -8 low
+    jgt t 40 low
+    store i -1
+    jeq kind 0 rotten
+    add score 10
+    beep 880 25
+    mov t score
+    mod t 100
+    jne t 0 next
+    jle rate 18 faster
+    sub rate 5
+faster:
+    mod t 300
+    mov t score
+    mod t 300
+    jne t 0 next
+    add fall 1
+    jmp next
+low:
+    jlt fy 232 show
+    store i -1
+    jeq kind 0 next
+    jmp hurt
+rotten:
+hurt:
+    sub lives 1
+    beep 140 200
+    jgt lives 0 next
+    over score
+show:
+    jeq kind 0 bad
+    mov t kind
+    add t 2
+    rect fx fy 9 9 t
+    jmp next
+bad:
+    rect fx fy 9 9 10
+    mov a fx
+    add a 3
+    mov t fy
+    add t 3
+    rect a t 3 3 0
+next:
+    add i 3
+    jlt i 30 fruit
+    rect x 216 40 4 4
+    rect x 208 4 10 4
+    mov a x
+    add a 36
+    rect a 208 4 10 4
+    text 8 4 "ORCHARD" 6
+    text 120 4 "SKIP THE GRAY ONES" 11
+    text 250 30 "SCORE" 11
+    num 290 30 score 2
+    text 250 42 "LIVES" 11
+    num 290 42 lives 2
+    frame
+    jmp loop

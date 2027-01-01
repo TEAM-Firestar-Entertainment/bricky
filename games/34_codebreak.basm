@@ -1,0 +1,219 @@
+title CODEBREAK
+reg cur t i a b c row black white score round px py j used
+new:
+    mov i 0
+clr:
+    store i 0
+    add i 1
+    jlt i 300 clr
+    mov i 0
+code:
+    rnd t 6
+    store i t
+    add i 1
+    jlt i 4 code
+    mov row 0
+    mov cur 0
+loop:
+    press t 2
+    jeq t 0 n1
+    add cur 3
+    mod cur 4
+n1:
+    press t 3
+    jeq t 0 n2
+    add cur 1
+    mod cur 4
+n2:
+    mov b 0
+    press t 0
+    jeq t 0 n3
+    mov b 1
+n3:
+    press t 1
+    jeq t 0 n4
+    mov b 5
+n4:
+    jeq b 0 n5
+    mov a row
+    mul a 4
+    add a cur
+    add a 10
+    load t a
+    add t b
+    mod t 6
+    store a t
+    beep 520 10
+n5:
+    press t 4
+    jeq t 0 draw
+    mov black 0
+    mov white 0
+    mov i 0
+mark:
+    mov a i
+    add a 100
+    store a 0
+    mov a i
+    add a 110
+    store a 0
+    mov a row
+    mul a 4
+    add a i
+    add a 10
+    load t a
+    load c i
+    jne t c mk
+    add black 1
+    mov a i
+    add a 100
+    store a 1
+    mov a i
+    add a 110
+    store a 1
+mk:
+    add i 1
+    jlt i 4 mark
+    mov i 0
+near:
+    mov a i
+    add a 100
+    load t a
+    jne t 0 nn
+    mov a row
+    mul a 4
+    add a i
+    add a 10
+    load b a
+    mov j 0
+find:
+    mov a j
+    add a 110
+    load t a
+    jne t 0 fn
+    load c j
+    jne c b fn
+    add white 1
+    store a 1
+    jmp nn
+fn:
+    add j 1
+    jlt j 4 find
+nn:
+    add i 1
+    jlt i 4 near
+    mov a row
+    add a 200
+    store a black
+    mov a row
+    add a 220
+    store a white
+    add row 1
+    beep 660 60
+    jeq black 4 solved
+    jge row 9 lost
+    mov i 0
+copy:
+    mov a row
+    sub a 1
+    mul a 4
+    add a i
+    add a 10
+    load t a
+    add a 4
+    store a t
+    add i 1
+    jlt i 4 copy
+    jmp draw
+solved:
+    mov t 10
+    sub t row
+    mul t 50
+    add score t
+    add round 1
+    beep 990 300
+    mov used 120
+won:
+    call paint
+    text 130 222 "CRACKED" 6
+    frame
+    sub used 1
+    jgt used 0 won
+    jge round 5 end
+    jmp new
+lost:
+    beep 130 400
+    mov used 180
+show:
+    call paint
+    text 60 222 "THE CODE WAS" 3
+    mov j 0
+rev:
+    load t j
+    add t 3
+    mov px j
+    mul px 14
+    add px 144
+    rect px 219 12 12 t
+    add j 1
+    jlt j 4 rev
+    frame
+    sub used 1
+    jgt used 0 show
+end:
+    over score
+draw:
+    call paint
+    text 40 222 "UP, DOWN: COLOR   ACTION: CHECK" 10
+    frame
+    jmp loop
+paint:
+    cls 0
+    mov i 0
+rows:
+    jgt i row done
+    jge i 9 done
+    mov py i
+    mul py 20
+    add py 30
+    mov j 0
+pegs:
+    mov px j
+    mul px 26
+    add px 90
+    jne i row np
+    jne j cur np
+    mov a px
+    sub a 2
+    mov b py
+    sub b 2
+    rect a b 20 18 2
+np:
+    mov a i
+    mul a 4
+    add a j
+    add a 10
+    load t a
+    add t 3
+    rect px py 16 14 t
+    add j 1
+    jlt j 4 pegs
+    jge i row nr
+    mov a i
+    add a 200
+    load c a
+    text 205 py "HIT" 6
+    num 228 py c 6
+    mov a i
+    add a 220
+    load c a
+    text 246 py "NEAR" 5
+    num 276 py c 5
+nr:
+    add i 1
+    jlt i 9 rows
+done:
+    text 8 8 "CODEBREAK" 7
+    text 236 8 "SCORE" 11
+    num 276 8 score 2
+    ret

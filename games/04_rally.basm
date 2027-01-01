@@ -1,0 +1,105 @@
+title RALLY ONE
+reg py cpu bx by vx vy t score lives rally speed
+    mov lives 5
+    mov py 100
+    mov cpu 100
+serve:
+    mov bx 160
+    mov by 120
+    mov rally 0
+    mov speed 3
+    mov vx -3
+    rnd vy 5
+    sub vy 2
+loop:
+    key t 0
+    jeq t 0 nu
+    sub py 5
+nu:
+    key t 1
+    jeq t 0 nd
+    add py 5
+nd:
+    jge py 20 c1
+    mov py 20
+c1:
+    jle py 196 c2
+    mov py 196
+c2:
+    mov t cpu
+    add t 16
+    jge t by cu
+    add cpu 2
+    jmp cd
+cu:
+    jle t by cd
+    sub cpu 2
+cd:
+    add bx vx
+    add by vy
+    jgt by 20 b1
+    mov by 20
+    mov t 0
+    sub t vy
+    mov vy t
+b1:
+    jlt by 232 b2
+    mov by 232
+    mov t 0
+    sub t vy
+    mov vy t
+b2:
+    jgt bx 18 b3
+    jlt bx 8 miss
+    jge vx 0 b3
+    mov t by
+    sub t py
+    jlt t -4 b3
+    jgt t 40 b3
+    sub t 18
+    div t 4
+    mov vy t
+    add rally 1
+    add score 10
+    mov t rally
+    mod t 4
+    jne t 0 bounce
+    jge speed 8 bounce
+    add speed 1
+bounce:
+    mov vx speed
+    beep 660 20
+b3:
+    jlt bx 296 b4
+    jle vx 0 b4
+    mov t by
+    sub t cpu
+    jlt t -4 b4
+    jgt t 40 b4
+    mov vx 0
+    sub vx speed
+    beep 440 20
+b4:
+    jlt bx 316 draw
+    add score 100
+    beep 990 200
+    jmp serve
+miss:
+    sub lives 1
+    beep 150 250
+    jgt lives 0 serve
+    over score
+draw:
+    cls 0
+    rect 0 17 320 2 10
+    rect 159 20 2 218 1
+    rect 10 py 6 36 6
+    rect 304 cpu 6 36 3
+    rect bx by 6 6 2
+    text 8 6 "SCORE" 11
+    num 48 6 score 2
+    text 130 6 "RALLY ONE" 5
+    text 260 6 "LIVES" 11
+    num 300 6 lives 2
+    frame
+    jmp loop

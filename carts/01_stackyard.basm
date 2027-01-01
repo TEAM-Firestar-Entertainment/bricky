@@ -1,0 +1,290 @@
+title STACKYARD
+const LEFT 2
+const RIGHT 3
+const DOWN 1
+const A 4
+const PIECES 400
+const WIDE 12
+const CELLS 312
+
+reg x y w h m color nx ny nw nh nm hit t i cx cy timer delay score lines row col n src song ox oy bit kind
+
+data PIECES 1 1 1
+data 403 3 2 1
+data 406 7 3 1
+data 409 13 2 2
+data 412 15 2 2
+data 415 63 3 2
+data 418 31 5 1
+data 421 186 3 3
+data 424 61 3 2
+data 427 457 3 3
+data 430 511 3 3
+data 433 262143 6 3
+
+track A4:200 C5:200 E5:200 G5:400 E5:200 F5:200 D5:200 B4:400 -:100 G4:200 B4:200 D5:200 F5:400 E5:200 C5:200 A4:500 -:300
+
+    mov delay 36
+    music 0
+spawn:
+    rnd kind 12
+    jne kind 11 picked
+    rnd t 4
+    jeq t 0 picked
+    rnd kind 11
+picked:
+    mov color kind
+    mod color 7
+    add color 3
+    mov t kind
+    mul t 3
+    add t PIECES
+    load m t
+    add t 1
+    load w t
+    add t 1
+    load h t
+    mov x 5
+    mov y 0
+    mov nx x
+    mov ny y
+    mov nm m
+    mov nw w
+    mov nh h
+    call test
+    jeq hit 0 loop
+    over score
+
+loop:
+    mov nx x
+    mov ny y
+    mov nm m
+    mov nw w
+    mov nh h
+    press t LEFT
+    jeq t 0 noleft
+    sub nx 1
+    call try
+noleft:
+    mov nx x
+    press t RIGHT
+    jeq t 0 noright
+    add nx 1
+    call try
+noright:
+    mov nx x
+    press t A
+    jeq t 0 noturn
+    call turn
+    call try
+noturn:
+    mov nm m
+    mov nw w
+    mov nh h
+    add timer 1
+    key t DOWN
+    jeq t 0 gravity
+    add timer 9
+gravity:
+    jlt timer delay draw
+    mov timer 0
+    mov nx x
+    mov ny y
+    add ny 1
+    call test
+    jne hit 0 lock
+    mov y ny
+    jmp draw
+
+lock:
+    mov i 0
+    mov n w
+    mul n h
+lockloop:
+    mov t m
+    shr t i
+    and t 1
+    jeq t 0 locknext
+    mov cx i
+    mod cx w
+    add cx x
+    mov cy i
+    div cy w
+    add cy y
+    mul cy WIDE
+    add cy cx
+    store cy color
+locknext:
+    add i 1
+    jlt i n lockloop
+    beep 220 40
+    mov row 25
+clearrow:
+    mov col 0
+    mov n 0
+countcell:
+    mov t row
+    mul t WIDE
+    add t col
+    load t t
+    jeq t 0 countskip
+    add n 1
+countskip:
+    add col 1
+    jlt col WIDE countcell
+    jlt n WIDE keeprow
+    add lines 1
+    add score 100
+    beep 880 100
+    jle delay 8 shift
+    sub delay 2
+shift:
+    mov src row
+    mul src WIDE
+    add src 11
+shiftloop:
+    jlt src WIDE cleartop
+    mov t src
+    sub t WIDE
+    load n t
+    store src n
+    sub src 1
+    jmp shiftloop
+cleartop:
+    store src 0
+    sub src 1
+    jge src 0 cleartop
+    jmp clearrow
+keeprow:
+    sub row 1
+    jge row 0 clearrow
+    add score 5
+    jmp spawn
+
+draw:
+    cls 0
+    rect 38 1 112 238 10
+    rect 40 3 108 234 0
+    mov i 0
+drawcell:
+    mov cx i
+    mod cx WIDE
+    mul cx 9
+    add cx 40
+    mov cy i
+    div cy WIDE
+    mul cy 9
+    add cy 3
+    load t i
+    jne t 0 solid
+    add cx 4
+    add cy 4
+    rect cx cy 1 1 11
+    jmp drawnext
+solid:
+    rect cx cy 8 8 t
+drawnext:
+    add i 1
+    jlt i CELLS drawcell
+    mov i 0
+    mov n w
+    mul n h
+drawpiece:
+    mov t m
+    shr t i
+    and t 1
+    jeq t 0 piecenext
+    mov cx i
+    mod cx w
+    add cx x
+    mul cx 9
+    add cx 40
+    mov cy i
+    div cy w
+    add cy y
+    mul cy 9
+    add cy 3
+    rect cx cy 8 8 color
+piecenext:
+    add i 1
+    jlt i n drawpiece
+    text 180 30 "STACKYARD" 5
+    text 180 60 "SCORE" 11
+    num 180 72 score 2
+    text 180 96 "LINES" 11
+    num 180 108 lines 2
+    text 180 200 "ACTION: TURN" 10
+    text 180 214 "DOWN: FASTER" 10
+    frame
+    add song 1
+    jne song 270 loop
+    music -1
+    jmp loop
+
+turn:
+    mov nw h
+    mov nh w
+    mov nm 0
+    mov i 0
+    mov n w
+    mul n h
+turnloop:
+    mov ox i
+    div ox nw
+    mov oy h
+    sub oy 1
+    mov t i
+    mod t nw
+    sub oy t
+    mul oy w
+    add oy ox
+    mov bit m
+    shr bit oy
+    and bit 1
+    shl bit i
+    or nm bit
+    add i 1
+    jlt i n turnloop
+    ret
+
+try:
+    call test
+    jne hit 0 tryno
+    mov x nx
+    mov m nm
+    mov w nw
+    mov h nh
+tryno:
+    ret
+
+test:
+    mov hit 0
+    mov i 0
+    mov n nw
+    mul n nh
+testloop:
+    mov t nm
+    shr t i
+    and t 1
+    jeq t 0 testnext
+    mov cx i
+    mod cx nw
+    add cx nx
+    mov cy i
+    div cy nw
+    add cy ny
+    jlt cx 0 bad
+    jge cx WIDE bad
+    jge cy 26 bad
+    mov t cy
+    mul t WIDE
+    add t cx
+    load t t
+    jne t 0 bad
+testnext:
+    add i 1
+    jlt i n testloop
+    ret
+bad:
+    mov hit 1
+    ret

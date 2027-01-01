@@ -1,0 +1,140 @@
+title LIGHTS DOWN
+reg cx cy t i a px py lit moves level score x y
+    mov level 1
+new:
+    mov i 0
+clear:
+    store i 0
+    add i 1
+    jlt i 25 clear
+    mov i 0
+    mov a level
+    add a 2
+scramble:
+    rnd x 5
+    rnd y 5
+    call flip
+    add i 1
+    jlt i a scramble
+    mov cx 2
+    mov cy 2
+    mov moves 0
+    call count
+    jeq lit 0 new
+loop:
+    press t 0
+    jeq t 0 n1
+    add cy 4
+    mod cy 5
+n1:
+    press t 1
+    jeq t 0 n2
+    add cy 1
+    mod cy 5
+n2:
+    press t 2
+    jeq t 0 n3
+    add cx 4
+    mod cx 5
+n3:
+    press t 3
+    jeq t 0 n4
+    add cx 1
+    mod cx 5
+n4:
+    press t 5
+    jeq t 0 n5
+    over score
+n5:
+    press t 4
+    jeq t 0 draw
+    mov x cx
+    mov y cy
+    call flip
+    add moves 1
+    beep 660 20
+    call count
+    jne lit 0 draw
+    mov t level
+    mul t 100
+    add score t
+    add level 1
+    beep 990 250
+    frame
+    jmp new
+flip:
+    call toggle
+    sub x 1
+    call toggle
+    add x 2
+    call toggle
+    sub x 1
+    sub y 1
+    call toggle
+    add y 2
+    call toggle
+    sub y 1
+    ret
+toggle:
+    jlt x 0 done
+    jge x 5 done
+    jlt y 0 done
+    jge y 5 done
+    mov t y
+    mul t 5
+    add t x
+    load px t
+    xor px 1
+    store t px
+done:
+    ret
+count:
+    mov lit 0
+    mov i 0
+cl:
+    load t i
+    add lit t
+    add i 1
+    jlt i 25 cl
+    ret
+draw:
+    cls 0
+    mov i 0
+cells:
+    mov px i
+    mod px 5
+    mul px 36
+    add px 70
+    mov py i
+    div py 5
+    mul py 36
+    add py 36
+    mov a cy
+    mul a 5
+    add a cx
+    jne a i nocursor
+    mov x px
+    sub x 3
+    mov y py
+    sub y 3
+    rect x y 38 38 2
+nocursor:
+    load t i
+    jeq t 0 off
+    rect px py 32 32 5
+    jmp nx
+off:
+    rect px py 32 32 1
+nx:
+    add i 1
+    jlt i 25 cells
+    text 8 8 "LIGHTS DOWN" 5
+    text 260 40 "LEVEL" 11
+    num 260 52 level 2
+    text 260 76 "MOVES" 11
+    num 260 88 moves 2
+    text 260 112 "SCORE" 11
+    num 260 124 score 2
+    text 70 224 "TURN ALL OFF    X: GIVE UP" 10
+    frame
+    jmp loop

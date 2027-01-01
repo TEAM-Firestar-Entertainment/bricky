@@ -1,0 +1,217 @@
+title SAPPER
+const W 14
+const H 10
+const N 140
+reg cur t i a x y nx ny dx dy n opened mines score px py first sp c flag
+new:
+    mov i 0
+clr:
+    store i 0
+    add i 1
+    jlt i 420 clr
+    mov cur 75
+    mov first 1
+    mov opened 0
+    mov mines 20
+loop:
+    press t 0
+    jeq t 0 n1
+    add cur 126
+    mod cur N
+n1:
+    press t 1
+    jeq t 0 n2
+    add cur W
+    mod cur N
+n2:
+    press t 2
+    jeq t 0 n3
+    add cur 139
+    mod cur N
+n3:
+    press t 3
+    jeq t 0 n4
+    add cur 1
+    mod cur N
+n4:
+    press t 5
+    jeq t 0 n5
+    mov a cur
+    add a 140
+    load t a
+    jeq t 1 draw
+    xor t 2
+    store a t
+    beep 440 20
+n5:
+    press t 4
+    jeq t 0 draw
+    jeq first 0 open
+    mov first 0
+    mov n 0
+plant:
+    rnd a N
+    load t a
+    jne t 0 plant
+    mov t a
+    sub t cur
+    mov x a
+    mod x W
+    mov y cur
+    mod y W
+    sub x y
+    jlt x -1 put
+    jgt x 1 put
+    jlt t -15 put
+    jgt t 15 put
+    jmp plant
+put:
+    store a 1
+    add n 1
+    jlt n mines plant
+open:
+    mov a cur
+    add a 140
+    load t a
+    jne t 0 draw
+    load t cur
+    jne t 0 boom
+    mov sp 0
+    mov c cur
+    call push
+flood:
+    jle sp 0 check
+    sub sp 1
+    mov a sp
+    add a 280
+    load c a
+    call around
+    jne n 0 flood
+    mov dy -1
+fy:
+    mov dx -1
+fx:
+    mov x c
+    mod x W
+    add x dx
+    mov y c
+    div y W
+    add y dy
+    jlt x 0 fn
+    jge x W fn
+    jlt y 0 fn
+    jge y H fn
+    mov nx c
+    mov c y
+    mul c W
+    add c x
+    call push
+    mov c nx
+fn:
+    add dx 1
+    jle dx 1 fx
+    add dy 1
+    jle dy 1 fy
+    jmp flood
+check:
+    beep 660 20
+    mov t 140
+    sub t mines
+    jlt opened t draw
+    add score 500
+    beep 990 300
+    over score
+boom:
+    beep 110 400
+    over score
+push:
+    mov a c
+    add a 140
+    load t a
+    jne t 0 pushed
+    store a 1
+    add opened 1
+    add score 5
+    mov a sp
+    add a 280
+    store a c
+    add sp 1
+pushed:
+    ret
+around:
+    mov n 0
+    mov dy -1
+ay:
+    mov dx -1
+ax:
+    mov x c
+    mod x W
+    add x dx
+    mov y c
+    div y W
+    add y dy
+    jlt x 0 an
+    jge x W an
+    jlt y 0 an
+    jge y H an
+    mul y W
+    add y x
+    load t y
+    add n t
+an:
+    add dx 1
+    jle dx 1 ax
+    add dy 1
+    jle dy 1 ay
+    ret
+draw:
+    cls 0
+    mov i 0
+cell:
+    mov px i
+    mod px W
+    mul px 18
+    add px 34
+    mov py i
+    div py W
+    mul py 18
+    add py 30
+    jne i cur nc
+    mov a px
+    sub a 2
+    mov t py
+    sub t 2
+    rect a t 20 20 2
+nc:
+    mov a i
+    add a 140
+    load flag a
+    jeq flag 1 shown
+    rect px py 16 16 8
+    jne flag 2 gnext
+    mov a px
+    add a 4
+    mov t py
+    add t 4
+    rect a t 8 8 3
+    jmp gnext
+shown:
+    rect px py 16 16 1
+    mov c i
+    call around
+    jeq n 0 gnext
+    mov a px
+    add a 5
+    mov t py
+    add t 4
+    num a t n 5
+gnext:
+    add i 1
+    jlt i N cell
+    text 8 8 "SAPPER" 3
+    text 90 8 "20 MINES" 11
+    text 240 8 "SCORE" 11
+    num 280 8 score 2
+    text 60 220 "ACTION: DIG   X: FLAG" 10
+    frame
+    jmp loop

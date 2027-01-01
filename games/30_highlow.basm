@@ -1,0 +1,96 @@
+title HIGH OR LOW
+reg card next t score streak coins wait guess win bet
+    mov coins 100
+    rnd card 13
+    add card 2
+    mov bet 10
+loop:
+    press t 2
+    jeq t 0 n1
+    jle bet 10 n1
+    sub bet 10
+n1:
+    press t 3
+    jeq t 0 n2
+    add bet 10
+n2:
+    jle bet coins n3
+    mov bet coins
+n3:
+    mov guess 0
+    press t 0
+    jeq t 0 n4
+    mov guess 1
+n4:
+    press t 1
+    jeq t 0 n5
+    mov guess -1
+n5:
+    press t 5
+    jeq t 0 n6
+    over coins
+n6:
+    jeq guess 0 draw
+    rnd next 13
+    add next 2
+    mov win 0
+    jeq next card settle
+    mov t next
+    sub t card
+    mul t guess
+    mov win -1
+    jlt t 0 settle
+    mov win 1
+settle:
+    jne win 1 lose
+    add streak 1
+    mov t streak
+    div t 3
+    add t 1
+    mul t bet
+    add coins t
+    beep 880 100
+    jmp turn
+lose:
+    jne win -1 turn
+    mov streak 0
+    sub coins bet
+    beep 150 200
+turn:
+    mov card next
+    jgt coins 0 draw
+    over streak
+draw:
+    cls 0
+    rect 120 60 80 112 2
+    rect 124 64 72 104 0
+    jgt card 10 face
+    num 154 112 card 5
+    jmp info
+face:
+    jne card 11 q
+    text 148 112 "JACK" 5
+q:
+    jne card 12 k
+    text 145 112 "QUEEN" 9
+k:
+    jne card 13 ace
+    text 148 112 "KING" 3
+ace:
+    jne card 14 info
+    text 151 112 "ACE" 6
+info:
+    text 8 8 "HIGH OR LOW" 5
+    text 8 40 "COINS" 11
+    num 8 52 coins 2
+    text 8 76 "BET" 11
+    num 8 88 bet 2
+    text 8 112 "STREAK" 11
+    num 8 124 streak 2
+    text 222 70 "UP: HIGHER" 6
+    text 222 100 "DOWN: LOWER" 3
+    text 222 130 "LEFT, RIGHT" 10
+    text 222 142 "CHANGE BET" 10
+    text 70 200 "ACE IS HIGH. X: CASH OUT" 10
+    frame
+    jmp loop

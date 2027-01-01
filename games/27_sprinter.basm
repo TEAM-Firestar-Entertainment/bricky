@@ -1,0 +1,121 @@
+title SPRINTER
+reg y vy t i a ox kind score speed gap duck h oy road
+    mov speed 4
+    mov i 0
+init:
+    store i -40
+    add i 2
+    jlt i 8 init
+loop:
+    mov duck 0
+    key t 1
+    jeq t 0 nd
+    mov duck 1
+nd:
+    jne y 0 air
+    press t 4
+    jne t 0 jump
+    press t 0
+    jeq t 0 air
+jump:
+    mov vy 13
+    beep 520 30
+air:
+    add y vy
+    sub vy 1
+    jeq duck 0 ground
+    sub vy 2
+ground:
+    jgt y 0 world
+    mov y 0
+    mov vy 0
+world:
+    add score 1
+    mov t score
+    mod t 500
+    jne t 0 s1
+    jge speed 9 s1
+    add speed 1
+    beep 990 80
+s1:
+    add road speed
+    mod road 20
+    sub gap speed
+    jgt gap 0 draw
+    mov i 0
+find:
+    load t i
+    jle t -40 make
+    add i 2
+    jlt i 8 find
+    jmp draw
+make:
+    store i 320
+    mov a i
+    add a 1
+    rnd kind 3
+    store a kind
+    rnd gap 120
+    add gap 110
+draw:
+    cls 0
+    rect 0 200 320 2 2
+    mov i 0
+    sub i road
+dirt:
+    rect i 208 8 2 10
+    add i 20
+    jlt i 320 dirt
+    mov h 26
+    jeq duck 0 tall
+    mov h 13
+tall:
+    mov oy 200
+    sub oy h
+    sub oy y
+    rect 40 oy 14 h 5
+    mov i 0
+obs:
+    load ox i
+    jle ox -40 next
+    sub ox speed
+    store i ox
+    mov a i
+    add a 1
+    load kind a
+    jeq kind 2 bird
+    mov h 18
+    jne kind 1 low
+    mov h 30
+low:
+    mov oy 200
+    sub oy h
+    rect ox oy 12 h 6
+    jge ox 54 next
+    jle ox 28 next
+    jge y h next
+    over score
+bird:
+    rect ox 168 20 10 3
+    jge ox 54 next
+    jle ox 20 next
+    mov h 26
+    jeq duck 0 full
+    mov h 13
+full:
+    mov a y
+    add a h
+    jle a 22 next
+    jge y 32 next
+    over score
+next:
+    add i 2
+    jlt i 8 obs
+    text 8 8 "SPRINTER" 5
+    text 236 8 "METERS" 11
+    mov t score
+    div t 6
+    num 282 8 t 2
+    text 70 224 "ACTION: JUMP   DOWN: DUCK" 10
+    frame
+    jmp loop

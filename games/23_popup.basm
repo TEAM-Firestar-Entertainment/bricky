@@ -1,0 +1,116 @@
+title POP UP
+reg t i a hole timer up score time miss got px py kind
+    mov time 3600
+    mov hole -1
+    mov up 70
+    mov timer 20
+loop:
+    sub time 1
+    jle time 0 end
+    sub timer 1
+    jgt timer 0 input
+    jge hole 0 hide
+    rnd hole 5
+    rnd kind 6
+    mov timer up
+    jmp input
+hide:
+    mov hole -1
+    rnd timer 30
+    add timer 10
+input:
+    mov got -1
+    press t 0
+    jeq t 0 n1
+    mov got 0
+n1:
+    press t 2
+    jeq t 0 n2
+    mov got 1
+n2:
+    press t 4
+    jeq t 0 n3
+    mov got 2
+n3:
+    press t 3
+    jeq t 0 n4
+    mov got 3
+n4:
+    press t 1
+    jeq t 0 n5
+    mov got 4
+n5:
+    jlt got 0 draw
+    jne got hole wrong
+    jeq kind 0 bomb
+    add score 10
+    beep 880 40
+    jle up 24 clearit
+    sub up 2
+    jmp clearit
+bomb:
+    sub score 30
+    beep 110 250
+clearit:
+    mov hole -1
+    mov timer 12
+    jmp draw
+wrong:
+    sub score 5
+    beep 200 60
+draw:
+    cls 0
+    mov i 0
+spot:
+    mov px 134
+    mov py 96
+    jne i 0 s1
+    mov py 36
+s1:
+    jne i 1 s2
+    mov px 54
+s2:
+    jne i 3 s3
+    mov px 214
+s3:
+    jne i 4 s4
+    mov py 156
+s4:
+    mov a py
+    add a 40
+    rect px a 52 12 1
+    jne i hole sn
+    mov t 6
+    jne kind 0 head
+    mov t 3
+head:
+    mov a px
+    add a 10
+    mov got py
+    add got 10
+    rect a got 32 34 t
+    add a 6
+    add got 8
+    rect a got 5 5 0
+    add a 15
+    rect a got 5 5 0
+sn:
+    add i 1
+    jlt i 5 spot
+    text 148 26 "UP" 10
+    text 68 86 "LEFT" 10
+    text 143 86 "ACTION" 10
+    text 225 86 "RIGHT" 10
+    text 148 214 "DOWN" 10
+    text 8 8 "POP UP" 5
+    text 240 8 "SCORE" 11
+    num 280 8 score 2
+    text 240 224 "TIME" 11
+    mov t time
+    div t 60
+    num 280 224 t 2
+    text 8 224 "NOT THE RED ONE" 3
+    frame
+    jmp loop
+end:
+    over score

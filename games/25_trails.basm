@@ -1,0 +1,150 @@
+title TRAILS
+reg x y dx dy ex ey edx edy t i a c timer score wins px py n tx ty delay
+    mov delay 5
+new:
+    mov i 0
+clr:
+    store i 0
+    add i 1
+    jlt i 1024 clr
+    mov x 6
+    mov y 12
+    mov dx 1
+    mov dy 0
+    mov ex 31
+    mov ey 12
+    mov edx -1
+    mov edy 0
+loop:
+    press t 0
+    jeq t 0 n1
+    jne dy 0 n1
+    mov dx 0
+    mov dy -1
+n1:
+    press t 1
+    jeq t 0 n2
+    jne dy 0 n2
+    mov dx 0
+    mov dy 1
+n2:
+    press t 2
+    jeq t 0 n3
+    jne dx 0 n3
+    mov dx -1
+    mov dy 0
+n3:
+    press t 3
+    jeq t 0 n4
+    jne dx 0 n4
+    mov dx 1
+    mov dy 0
+n4:
+    add timer 1
+    jlt timer delay draw
+    mov timer 0
+    mov tx ex
+    add tx edx
+    mov ty ey
+    add ty edy
+    call free
+    rnd t 14
+    jeq t 0 turn
+    jeq a 1 go
+turn:
+    mov n 0
+retry:
+    mov t edx
+    mov edx edy
+    mov edy t
+    rnd t 2
+    jeq t 0 keep
+    mul edx -1
+    mul edy -1
+keep:
+    mov tx ex
+    add tx edx
+    mov ty ey
+    add ty edy
+    call free
+    jeq a 1 go
+    add n 1
+    jlt n 10 retry
+go:
+    add x dx
+    add y dy
+    mov tx x
+    mov ty y
+    call free
+    jeq a 0 dead
+    mov t ty
+    mul t 40
+    add t tx
+    store t 1
+    add ex edx
+    add ey edy
+    mov tx ex
+    mov ty ey
+    call free
+    jeq a 0 won
+    mov t ty
+    mul t 40
+    add t tx
+    store t 2
+    add score 1
+    jmp draw
+free:
+    mov a 0
+    jlt tx 0 fr
+    jge tx 40 fr
+    jlt ty 0 fr
+    jge ty 25 fr
+    mov c ty
+    mul c 40
+    add c tx
+    load c c
+    jne c 0 fr
+    mov a 1
+fr:
+    ret
+won:
+    add wins 1
+    add score 200
+    beep 990 250
+    jle delay 2 new
+    sub delay 1
+    jmp new
+dead:
+    beep 110 400
+    over score
+draw:
+    cls 0
+    rect 0 18 320 1 10
+    rect 0 220 320 1 10
+    mov i 0
+cell:
+    load c i
+    jeq c 0 nx
+    mov px i
+    mod px 40
+    shl px 3
+    mov py i
+    div py 40
+    shl py 3
+    add py 20
+    mov t 7
+    jne c 2 paint
+    mov t 4
+paint:
+    rect px py 7 7 t
+nx:
+    add i 1
+    jlt i 1000 cell
+    text 8 6 "TRAILS" 7
+    text 120 6 "WINS" 11
+    num 154 6 wins 2
+    text 236 6 "SCORE" 11
+    num 276 6 score 2
+    text 40 228 "BOX THE ORANGE RIDER IN" 10
+    frame
+    jmp loop

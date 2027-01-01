@@ -1,0 +1,130 @@
+title ECHO PADS
+reg len pos t lit timer step score a b
+new:
+    rnd t 4
+    store len t
+    add len 1
+show:
+    mov step 0
+    mov lit -1
+    mov timer 40
+pause:
+    call draw
+    frame
+    sub timer 1
+    jgt timer 0 pause
+play:
+    load lit step
+    call tone
+    mov timer 24
+    mov t len
+    jlt t 8 on
+    mov timer 16
+on:
+    call draw
+    frame
+    sub timer 1
+    jgt timer 0 on
+    mov lit -1
+    mov timer 8
+off:
+    call draw
+    frame
+    sub timer 1
+    jgt timer 0 off
+    add step 1
+    jlt step len play
+    mov pos 0
+    mov timer 0
+input:
+    jeq timer 0 dark
+    sub timer 1
+    jne timer 0 read
+dark:
+    mov lit -1
+read:
+    mov a -1
+    press t 0
+    jeq t 0 n1
+    mov a 0
+n1:
+    press t 1
+    jeq t 0 n2
+    mov a 1
+n2:
+    press t 2
+    jeq t 0 n3
+    mov a 2
+n3:
+    press t 3
+    jeq t 0 n4
+    mov a 3
+n4:
+    jlt a 0 idle
+    mov lit a
+    mov timer 12
+    call tone
+    load b pos
+    jne a b fail
+    add pos 1
+    add score 10
+    jlt pos len idle
+    mov timer 20
+done:
+    call draw
+    frame
+    sub timer 1
+    jgt timer 0 done
+    jmp new
+idle:
+    call draw
+    text 116 224 "YOUR TURN" 2
+    frame
+    jmp input
+fail:
+    beep 110 400
+    over score
+tone:
+    jne lit 0 t1
+    beep 660 180
+t1:
+    jne lit 1 t2
+    beep 330 180
+t2:
+    jne lit 2 t3
+    beep 440 180
+t3:
+    jne lit 3 t4
+    beep 550 180
+t4:
+    ret
+draw:
+    cls 0
+    mov b 1
+    jne lit 0 d0
+    mov b 6
+d0:
+    rect 130 30 60 56 b
+    mov b 1
+    jne lit 1 d1
+    mov b 3
+d1:
+    rect 130 154 60 56 b
+    mov b 1
+    jne lit 2 d2
+    mov b 5
+d2:
+    rect 60 92 60 56 b
+    mov b 1
+    jne lit 3 d3
+    mov b 8
+d3:
+    rect 200 92 60 56 b
+    text 154 54 "UP" 11
+    text 148 178 "DOWN" 11
+    text 78 116 "LEFT" 11
+    text 215 116 "RIGHT" 11
+    text 8 8 "ECHO PADS" 9
+    text 260 8 "ROUND" 11
+    num 296 8 len 2
+    ret

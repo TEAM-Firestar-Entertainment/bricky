@@ -1,0 +1,173 @@
+title DEPOT
+reg p t i a b d n level moves score px py left undo
+
+data 800 111111111 100000001 100200301 100000001 100004001 100000001 111111111
+data 810 111111111 100010001 102000201 101111101 103040301 100000001 111111111
+data 820 111111111 130000031 100222001 100141001 100000001 103000001 111111111
+data 830 111111111 100000011 102102301 100141001 132012001 100003001 111111111
+data 840 111111111 113000311 100222001 103141301 100222001 113000311 111111111
+
+new:
+    mov i 0
+row:
+    mov a level
+    mul a 10
+    add a 800
+    add a i
+    load n a
+    mov b 8
+col:
+    mov t n
+    mod t 10
+    div n 10
+    mov a i
+    mul a 9
+    add a b
+    jne t 4 keep
+    mov p a
+    mov t 0
+keep:
+    store a t
+    sub b 1
+    jge b 0 col
+    add i 1
+    jlt i 7 row
+    mov moves 0
+loop:
+    mov d 0
+    press t 0
+    jeq t 0 n1
+    mov d -9
+n1:
+    press t 1
+    jeq t 0 n2
+    mov d 9
+n2:
+    press t 2
+    jeq t 0 n3
+    mov d -1
+n3:
+    press t 3
+    jeq t 0 n4
+    mov d 1
+n4:
+    press t 4
+    jeq t 0 n5
+    frame
+    jmp new
+n5:
+    press t 5
+    jeq t 0 n6
+    over score
+n6:
+    jeq d 0 draw
+    mov a p
+    add a d
+    load t a
+    jeq t 1 draw
+    jeq t 2 box
+    jeq t 5 box
+    jmp step
+box:
+    mov b a
+    add b d
+    load n b
+    jeq n 0 toempty
+    jeq n 3 togoal
+    jmp draw
+toempty:
+    store b 2
+    jmp clearbox
+togoal:
+    store b 5
+    beep 660 40
+clearbox:
+    jeq t 5 wasgoal
+    store a 0
+    jmp step
+wasgoal:
+    store a 3
+step:
+    mov p a
+    add moves 1
+    mov left 0
+    mov i 0
+count:
+    load t i
+    jne t 2 cn
+    add left 1
+cn:
+    add i 1
+    jlt i 63 count
+    jgt left 0 draw
+    mov t 200
+    sub t moves
+    jge t 20 award
+    mov t 20
+award:
+    add score t
+    add level 1
+    beep 990 300
+    jge level 5 won
+    frame
+    jmp new
+won:
+    over score
+draw:
+    cls 0
+    mov i 0
+tile:
+    mov px i
+    mod px 9
+    mul px 26
+    add px 43
+    mov py i
+    div py 9
+    mul py 26
+    add py 34
+    load t i
+    jne t 1 t2
+    rect px py 25 25 10
+t2:
+    jne t 3 t3
+    mov a px
+    add a 9
+    mov b py
+    add b 9
+    rect a b 7 7 6
+t3:
+    jne t 2 t4
+    mov a px
+    add a 3
+    mov b py
+    add b 3
+    rect a b 19 19 4
+t4:
+    jne t 5 t5
+    mov a px
+    add a 3
+    mov b py
+    add b 3
+    rect a b 19 19 6
+t5:
+    jne i p tn
+    mov a px
+    add a 6
+    mov b py
+    add b 4
+    rect a b 13 17 7
+tn:
+    add i 1
+    jlt i 63 tile
+    text 8 8 "DEPOT" 4
+    mov t level
+    add t 1
+    text 80 8 "ROOM" 11
+    num 112 8 t 2
+    text 160 8 "MOVES" 11
+    num 200 8 moves 2
+    text 250 8 "SCORE" 11
+    num 290 8 score 2
+    text 40 222 "ACTION: RETRY ROOM   X: GIVE UP" 10
+    frame
+    jmp loop

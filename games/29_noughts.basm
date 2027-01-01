@@ -1,0 +1,224 @@
+title NOUGHTS
+reg cur t i a b c who n line score round turn win wait px py pick empty k
+    mov round 1
+new:
+    mov i 0
+clr:
+    store i 0
+    add i 1
+    jlt i 9 clr
+    mov cur 4
+    mov t round
+    and t 1
+    jeq t 0 cpu
+loop:
+    press t 0
+    jeq t 0 n1
+    add cur 6
+    mod cur 9
+n1:
+    press t 1
+    jeq t 0 n2
+    add cur 3
+    mod cur 9
+n2:
+    press t 2
+    jeq t 0 n3
+    add cur 8
+    mod cur 9
+n3:
+    press t 3
+    jeq t 0 n4
+    add cur 1
+    mod cur 9
+n4:
+    press t 4
+    jeq t 0 draw
+    load t cur
+    jne t 0 draw
+    store cur 1
+    beep 520 30
+    call judge
+    jne win 0 finish
+cpu:
+    mov who 2
+    call find
+    jge pick 0 put
+    mov who 1
+    call find
+    jge pick 0 put
+    load t 4
+    jne t 0 rand
+    rnd t 3
+    jeq t 0 rand
+    mov pick 4
+    jmp put
+rand:
+    rnd pick 9
+    load t pick
+    jne t 0 rand
+put:
+    rnd t 8
+    jne t 0 sure
+rand2:
+    rnd pick 9
+    load t pick
+    jne t 0 rand2
+sure:
+    store pick 2
+    call judge
+    jne win 0 finish
+    jmp draw
+find:
+    mov pick -1
+    mov k 0
+f1:
+    load t k
+    jne t 0 fn
+    store k who
+    call judge
+    store k 0
+    jne win who fn
+    mov pick k
+fn:
+    add k 1
+    jlt k 9 f1
+    ret
+judge:
+    mov win 0
+    mov line 0
+j1:
+    mov a line
+    mul a 3
+    mov b 1
+    call three
+    mov a line
+    mov b 3
+    call three
+    add line 1
+    jlt line 3 j1
+    mov a 0
+    mov b 4
+    call three
+    mov a 2
+    mov b 2
+    call three
+    jne win 0 jd
+    mov i 0
+j2:
+    load t i
+    jeq t 0 jd
+    add i 1
+    jlt i 9 j2
+    mov win 3
+jd:
+    ret
+three:
+    load c a
+    jeq c 0 td
+    add a b
+    load t a
+    jne t c td
+    add a b
+    load t a
+    jne t c td
+    mov win c
+td:
+    ret
+finish:
+    jne win 1 f2x
+    add score 100
+    beep 990 200
+f2x:
+    jne win 2 f3x
+    beep 130 300
+f3x:
+    jne win 3 f4x
+    add score 20
+f4x:
+    mov wait 90
+show:
+    call paint
+    jne win 1 s1
+    text 138 222 "YOU WIN" 6
+s1:
+    jne win 2 s2
+    text 132 222 "CPU WINS" 3
+s2:
+    jne win 3 s3
+    text 150 222 "DRAW" 2
+s3:
+    frame
+    sub wait 1
+    jgt wait 0 show
+    jeq win 2 end
+    add round 1
+    jmp new
+end:
+    over score
+draw:
+    call paint
+    frame
+    jmp loop
+paint:
+    cls 0
+    rect 130 40 4 176 10
+    rect 190 40 4 176 10
+    rect 74 96 176 4 10
+    rect 74 156 176 4 10
+    mov i 0
+sq:
+    mov px i
+    mod px 3
+    mul px 60
+    add px 82
+    mov py i
+    div py 3
+    mul py 60
+    add py 48
+    jne i cur nc
+    rect px py 40 4 5
+nc:
+    load t i
+    jne t 1 o
+    mov a px
+    add a 8
+    mov b py
+    add b 8
+    mov k 0
+cross:
+    rect a b 5 5 7
+    add a 4
+    add b 4
+    add k 1
+    jlt k 7 cross
+    mov a px
+    add a 32
+    mov b py
+    add b 8
+    mov k 0
+cross2:
+    rect a b 5 5 7
+    sub a 4
+    add b 4
+    add k 1
+    jlt k 7 cross2
+o:
+    jne t 2 nx
+    mov a px
+    add a 8
+    mov b py
+    add b 8
+    rect a b 29 29 4
+    add a 5
+    add b 5
+    rect a b 19 19 0
+nx:
+    add i 1
+    jlt i 9 sq
+    text 8 8 "NOUGHTS" 7
+    text 262 40 "ROUND" 11
+    num 262 52 round 2
+    text 262 76 "SCORE" 11
+    num 262 88 score 2
+    ret
